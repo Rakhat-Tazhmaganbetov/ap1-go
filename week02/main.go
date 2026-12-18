@@ -55,4 +55,6 @@ func main() {
 	show(fakeFinder{}, 7)
 
 	intermediate()
+
+	advanced()
 }
