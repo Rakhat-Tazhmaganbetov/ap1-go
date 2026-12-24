@@ -80,3 +80,25 @@ Run `go run -race ./intermediate` for I1–I4.
 - **I2.** A ready channel returns the first string. An empty channel times out after the specified duration.
 - **I3.** `go run -race ./intermediate -racy` reports a data race. Concurrent appends can change the same slice header and backing array. The fixed version locks around the append and assignment and collects all 1,000 titles.
 - **I4.** Workers send years through a channel. Only main writes the map, so no two goroutines update it concurrently. Each year from 2001 through 2025 occurs 13 times.
+
+## Advanced
+
+Run `go run -race ./advanced` for A1, A2 and A4.
+
+- **A1.** In one pass, workers found 325 books after 2000 and 272 before 1970.
+- **A2.** A one-microsecond timeout with a one-millisecond delay per book produced the following sample. The partial count depends on scheduling.
+
+```text
+A1: after 2000: 325 before 1970: 272
+A2: partial count: {After2000:0 Before1970:1}
+error: context deadline exceeded
+all workers exited: true
+A4: local count: 325 matches sequential: true
+```
+
+- **A3.** Run `go run ./advanced -bench` for 1,000,000 books. In one run, all three counts were 328,942. The sequential loop took 2.5258 ms, the channel pool 754.9231 ms and the mutex count 8.5059 ms. The loop was fastest because checking a year costs very little compared with sending each job and result or locking a shared counter.
+- **A4.** Four workers send four subtotals in place of 325 separate matches. Their sum equals the sequential count, and the race detector reported no conflict.
+
+## Review
+
+Calling `wg.Add(1)` before launching a goroutine registers the work before `Wait` can see a zero counter. An unbuffered send needs a receiver, while a buffer of three can hold three values until a receiver is ready. The worker pool uses a single coordinator because one worker cannot know when the others have finished sending.
