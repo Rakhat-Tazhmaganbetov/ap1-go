@@ -71,3 +71,12 @@ all workers exited: true
 - **B2.** The predicted output was `10 20 0 false`. The two queued values arrive first. A final receive from the empty, closed channel returns the zero value and false.
 - **B3.** A buffer holds the first ping until the receiver runs. A separate sender goroutine also works because main can receive while the sender waits.
 - **B4.** Each goroutine writes one distinct index. The input `[4 -2 0 3]` gives `[16 4 0 9]` in the same order.
+
+## Intermediate
+
+Run `go run -race ./intermediate` for I1–I4.
+
+- **I1.** The prediction was `queued 1`, `full 2`, `full 3`. Once the buffer fills, neither send can proceed, so select takes the default branch.
+- **I2.** A ready channel returns the first string. An empty channel times out after the specified duration.
+- **I3.** `go run -race ./intermediate -racy` reports a data race. Concurrent appends can change the same slice header and backing array. The fixed version locks around the append and assignment and collects all 1,000 titles.
+- **I4.** Workers send years through a channel. Only main writes the map, so no two goroutines update it concurrently. Each year from 2001 through 2025 occurs 13 times.
