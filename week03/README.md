@@ -64,3 +64,10 @@ counted before stop: true
 error: context canceled
 all workers exited: true
 ```
+
+## Basic
+
+- **B1.** Run `go run ./basic -no-wait` first, then `go run ./basic`. In the first run, main returned before any greeting appeared. With a WaitGroup, all five greetings appeared, in an order that can change.
+- **B2.** The predicted output was `10 20 0 false`. The two queued values arrive first. A final receive from the empty, closed channel returns the zero value and false.
+- **B3.** A buffer holds the first ping until the receiver runs. A separate sender goroutine also works because main can receive while the sender waits.
+- **B4.** Each goroutine writes one distinct index. The input `[4 -2 0 3]` gives `[16 4 0 9]` in the same order.
